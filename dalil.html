@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل الأطباء | القاهرة والجيزة</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.0/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@5.0.0/arabic-700.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --bg:#f4f6f9; --panel:#ffffff; --ink:#1d2433; --muted:#6b7385; --line:#e3e7ee;
+    --brand:#0e7c86; --brand-soft:#e3f3f4;
+    --hosp:#c0392b; --poly:#2e6fd8; --spec:#8e44ad; --solo:#d68910;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Cairo",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  a{color:inherit}
+  header{background:linear-gradient(120deg,#0b5f67,#0e7c86);color:#fff;padding:18px 24px}
+  .hwrap{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:24px}
+  header p{margin:2px 0 0;opacity:.85;font-size:13px}
+  .search{flex:1;max-width:460px;position:relative}
+  .search input{width:100%;padding:11px 14px;border-radius:10px;border:0;font-family:inherit;font-size:14px}
+  .demo{background:#fff6dd;color:#7a5a00;text-align:center;font-size:13px;padding:6px;border-bottom:1px solid #f0e0a8}
+  main{max-width:1400px;margin:auto;padding:18px 24px 40px}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--brand)}
+  .kpi .n{font-size:28px;font-weight:700;line-height:1.1}
+  .kpi .l{color:var(--muted);font-size:13px}
+  .kpi.h{border-top-color:var(--hosp)} .kpi.p{border-top-color:var(--poly)}
+  .kpi.s{border-top-color:var(--spec)} .kpi.o{border-top-color:var(--solo)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  .panel h3{margin:0 0 10px;font-size:15px}
+  .filters{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+  .fgroup label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  select{font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:170px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .reset{background:none;border:0;color:var(--brand);cursor:pointer;font-family:inherit;text-decoration:underline}
+
+  .areas{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+  .area{border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:#fff;text-align:right;font-family:inherit}
+  .area:hover{border-color:var(--brand)}
+  .area.on{background:var(--brand-soft);border-color:var(--brand)}
+  .area b{display:block;font-size:14px}
+  .area small{color:var(--muted)}
+  .area .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:6px;background:#eee}
+
+  .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+  .listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .viewtoggle button{font-family:inherit;border:1px solid var(--line);background:#fff;padding:5px 12px;cursor:pointer}
+  .viewtoggle button.on{background:var(--ink);color:#fff}
+  .viewtoggle button:first-child{border-radius:0 8px 8px 0}.viewtoggle button:last-child{border-radius:8px 0 0 8px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;border-right:5px solid var(--brand)}
+  .card:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .card h4{margin:0;font-size:16px}
+  .badge{display:inline-block;font-size:11px;color:#fff;border-radius:6px;padding:2px 8px;margin-left:4px}
+  .tag{display:inline-block;font-size:11px;background:#f0f2f6;border-radius:6px;padding:2px 8px}
+  .row{font-size:13px;color:#3b4252;display:flex;gap:6px}
+  .row span:first-child{min-width:18px}
+  .phones a{text-decoration:none;color:var(--brand);font-weight:700;margin-left:10px;direction:ltr;display:inline-block}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .btn{font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fafbfc;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{background:#f0f2f6;font-weight:700}
+  #map{height:640px;border-radius:12px;border:1px solid var(--line);position:sticky;top:12px}
+  .legend{display:flex;gap:14px;font-size:12px;margin-top:8px;flex-wrap:wrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;vertical-align:middle}
+  .empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;border:1px dashed var(--line)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+
+  @media(max-width:1100px){.areas{grid-template-columns:repeat(4,1fr)}.layout{grid-template-columns:1fr}#map{position:static;height:380px}}
+  @media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.areas{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div>
+      <h1>🩺 دليل الأطباء — القاهرة والجيزة</h1>
+      <p>مستشفيات • عيادات شاملة • عيادات متخصصة • عيادات فردية</p>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث بالاسم أو التخصص أو العنوان..."></div>
+  </div>
+</header>
+<div class="demo">⚠️ نسخة أولية — كل البيانات المعروضة تجريبية للعرض فقط (الأسماء والأرقام ليست حقيقية)</div>
+
+<main>
+  <!-- مؤشرات -->
+  <section class="kpis">
+    <div class="kpi"><div class="n" id="k-all">0</div><div class="l">إجمالي النتائج</div></div>
+    <div class="kpi h"><div class="n" id="k-hosp">0</div><div class="l">مستشفيات</div></div>
+    <div class="kpi p"><div class="n" id="k-poly">0</div><div class="l">عيادات شاملة</div></div>
+    <div class="kpi s"><div class="n" id="k-spec">0</div><div class="l">عيادات متخصصة</div></div>
+    <div class="kpi o"><div class="n" id="k-solo">0</div><div class="l">عيادات فردية</div></div>
+  </section>
+
+  <!-- فلاتر -->
+  <section class="panel">
+    <div class="filters">
+      <div class="fgroup">
+        <label>المحافظة</label>
+        <select id="gov"><option value="">الكل</option><option>القاهرة</option><option>الجيزة</option></select>
+      </div>
+      <div class="fgroup">
+        <label>التخصص</label>
+        <select id="spec"><option value="">كل التخصصات</option></select>
+      </div>
+      <div class="fgroup">
+        <label>نوع المنشأة</label>
+        <div class="chips" id="types"></div>
+      </div>
+      <button class="reset" id="reset">مسح الفلاتر</button>
+    </div>
+  </section>
+
+  <!-- المناطق -->
+  <section class="panel">
+    <h3>📍 المناطق</h3>
+    <div class="areas" id="areas"></div>
+  </section>
+
+  <!-- القائمة والخريطة -->
+  <section class="layout">
+    <div>
+      <div class="listhead">
+        <b id="resTitle">النتائج</b>
+        <div class="viewtoggle"><button id="vCards" class="on">بطاقات</button><button id="vTable">جدول</button></div>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div>
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+</main>
+
+<footer>دليل الأطباء — نسخة أولية • لإضافة أو تعديل منشأة عدّل مصفوفة DATA داخل الملف</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =========================================================
+   الإعدادات: المناطق وأنواع المنشآت
+   ========================================================= */
+const AREAS = [
+  {name:"المهندسين",   gov:"الجيزة",  lat:30.0561, lng:31.2001},
+  {name:"العجوزة",     gov:"الجيزة",  lat:30.0575, lng:31.2125},
+  {name:"الدقي",       gov:"الجيزة",  lat:30.0385, lng:31.2118},
+  {name:"6 أكتوبر",    gov:"الجيزة",  lat:29.9737, lng:30.9440},
+  {name:"الزمالك",     gov:"القاهرة", lat:30.0626, lng:31.2197},
+  {name:"مدينة نصر",   gov:"القاهرة", lat:30.0566, lng:31.3300},
+  {name:"مصر الجديدة", gov:"القاهرة", lat:30.0910, lng:31.3225},
+  {name:"المعادي",     gov:"القاهرة", lat:29.9602, lng:31.2569},
+];
+const TYPES = {
+  hosp:{label:"مستشفى",       color:"#c0392b"},
+  poly:{label:"عيادات شاملة", color:"#2e6fd8"},
+  spec:{label:"عيادة متخصصة", color:"#8e44ad"},
+  solo:{label:"عيادة فردية",  color:"#d68910"},
+};
+
+/* =========================================================
+   البيانات (تجريبية) — أضف/عدّل المنشآت هنا
+   social: اترك الحقل فارغاً "" لو مفيش صفحة
+   ========================================================= */
+const DATA = [
+  // المهندسين
+  {name:"مستشفى النخيل التخصصي", type:"hosp", specialty:"متعددة التخصصات", area:"المهندسين", address:"شارع جامعة الدول العربية، المهندسين", phones:["02 0000 0101","010 0000 0101"], lat:30.0573, lng:31.2010, social:{facebook:"#", instagram:"#", website:"#", whatsapp:""}},
+  {name:"مركز الشفاء الطبي", type:"poly", specialty:"متعددة التخصصات", area:"المهندسين", address:"شارع شهاب، المهندسين", phones:["02 0000 0102"], lat:30.0545, lng:31.1985, social:{facebook:"#", instagram:"", website:"", whatsapp:"010 0000 0102"}},
+  {name:"عيادة د. سامح (مثال) للعظام", type:"solo", specialty:"عظام", area:"المهندسين", address:"شارع السودان، المهندسين", phones:["011 0000 0103"], lat:30.0590, lng:31.1965, social:{facebook:"#", instagram:"", website:"", whatsapp:""}},
+  // العجوزة
+  {name:"مستشفى النيل العام", type:"hosp", specialty:"متعددة التخصصات", area:"العجوزة", address:"كورنيش النيل، العجوزة", phones:["02 0000 0201"], lat:30.0600, lng:31.2160, social:{facebook:"#", instagram:"", website:"#", whatsapp:""}},
+  {name:"مركز رؤية لطب العيون", type:"spec", specialty:"عيون", area:"العجوزة", address:"شارع النيل، العجوزة", phones:["02 0000 0202","012 0000 0202"], lat:30.0560, lng:31.2140, social:{facebook:"#", instagram:"#", website:"", whatsapp:"012 0000 0202"}},
+  {name:"عيادة د. منى (مثال) للأطفال", type:"solo", specialty:"أطفال", area:"العجوزة", address:"ميدان سفنكس، العجوزة", phones:["010 0000 0203"], lat:30.0625, lng:31.2085, social:{facebook:"", instagram:"#", website:"", whatsapp:""}},
+  // الدقي
+  {name:"مستشفى الدقي التخصصي", type:"hosp", specialty:"متعددة التخصصات", area:"الدقي", address:"شارع التحرير، الدقي", phones:["02 0000 0301"], lat:30.0380, lng:31.2100, social:{facebook:"#", instagram:"#", website:"#", whatsapp:""}},
+  {name:"مجمع عيادات الصفوة", type:"poly", specialty:"متعددة التخصصات", area:"الدقي", address:"شارع مصدق، الدقي", phones:["02 0000 0302"], lat:30.0400, lng:31.2075, social:{facebook:"#", instagram:"", website:"", whatsapp:""}},
+  {name:"مركز ابتسامة لطب الأسنان", type:"spec", specialty:"أسنان", area:"الدقي", address:"شارع الدقي، الدقي", phones:["010 0000 0303"], lat:30.0365, lng:31.2135, social:{facebook:"#", instagram:"#", website:"", whatsapp:"010 0000 0303"}},
+  // 6 أكتوبر
+  {name:"مستشفى أكتوبر المركزي", type:"hosp", specialty:"متعددة التخصصات", area:"6 أكتوبر", address:"المحور المركزي، 6 أكتوبر", phones:["02 0000 0401"], lat:29.9720, lng:30.9480, social:{facebook:"#", instagram:"", website:"#", whatsapp:""}},
+  {name:"عيادات الحي السابع", type:"poly", specialty:"متعددة التخصصات", area:"6 أكتوبر", address:"الحي السابع، 6 أكتوبر", phones:["011 0000 0402"], lat:29.9690, lng:30.9380, social:{facebook:"#", instagram:"", website:"", whatsapp:""}},
+  {name:"عيادة د. هشام (مثال) للباطنة", type:"solo", specialty:"باطنة", area:"6 أكتوبر", address:"الحي المتميز، 6 أكتوبر", phones:["012 0000 0403"], lat:29.9780, lng:30.9520, social:{facebook:"", instagram:"", website:"", whatsapp:"012 0000 0403"}},
+  // الزمالك
+  {name:"مستشفى الجزيرة", type:"hosp", specialty:"متعددة التخصصات", area:"الزمالك", address:"شارع 26 يوليو، الزمالك", phones:["02 0000 0501"], lat:30.0610, lng:31.2215, social:{facebook:"#", instagram:"#", website:"#", whatsapp:""}},
+  {name:"مركز الزمالك للجلدية والتجميل", type:"spec", specialty:"جلدية", area:"الزمالك", address:"شارع البرازيل، الزمالك", phones:["010 0000 0502"], lat:30.0650, lng:31.2190, social:{facebook:"#", instagram:"#", website:"#", whatsapp:"010 0000 0502"}},
+  {name:"عيادة د. ليلى (مثال) نساء وتوليد", type:"solo", specialty:"نساء وتوليد", area:"الزمالك", address:"شارع حسن صبري، الزمالك", phones:["011 0000 0503"], lat:30.0600, lng:31.2175, social:{facebook:"#", instagram:"", website:"", whatsapp:""}},
+  // مدينة نصر
+  {name:"مستشفى نصر الدولي", type:"hosp", specialty:"متعددة التخصصات", area:"مدينة نصر", address:"شارع عباس العقاد، مدينة نصر", phones:["02 0000 0601","02 0000 0611"], lat:30.0590, lng:31.3360, social:{facebook:"#", instagram:"#", website:"#", whatsapp:""}},
+  {name:"مجمع عيادات مكرم عبيد", type:"poly", specialty:"متعددة التخصصات", area:"مدينة نصر", address:"شارع مكرم عبيد، مدينة نصر", phones:["010 0000 0602"], lat:30.0560, lng:31.3420, social:{facebook:"#", instagram:"", website:"", whatsapp:"010 0000 0602"}},
+  {name:"مركز القلب التخصصي", type:"spec", specialty:"قلب", area:"مدينة نصر", address:"شارع الطيران، مدينة نصر", phones:["02 0000 0603"], lat:30.0640, lng:31.3250, social:{facebook:"#", instagram:"", website:"#", whatsapp:""}},
+  // مصر الجديدة
+  {name:"مستشفى هليوبوليس العام", type:"hosp", specialty:"متعددة التخصصات", area:"مصر الجديدة", address:"شارع الحجاز، مصر الجديدة", phones:["02 0000 0701"], lat:30.0950, lng:31.3260, social:{facebook:"#", instagram:"", website:"#", whatsapp:""}},
+  {name:"مركز الكوربة للأنف والأذن", type:"spec", specialty:"أنف وأذن وحنجرة", area:"مصر الجديدة", address:"الكوربة، مصر الجديدة", phones:["012 0000 0702"], lat:30.0890, lng:31.3200, social:{facebook:"#", instagram:"#", website:"", whatsapp:""}},
+  {name:"عيادة د. كريم (مثال) للأطفال", type:"solo", specialty:"أطفال", area:"مصر الجديدة", address:"ميدان روكسي، مصر الجديدة", phones:["010 0000 0703"], lat:30.0920, lng:31.3150, social:{facebook:"", instagram:"#", website:"", whatsapp:"010 0000 0703"}},
+  // المعادي
+  {name:"مستشفى المعادي التخصصي", type:"hosp", specialty:"متعددة التخصصات", area:"المعادي", address:"كورنيش المعادي", phones:["02 0000 0801"], lat:29.9580, lng:31.2500, social:{facebook:"#", instagram:"#", website:"#", whatsapp:""}},
+  {name:"عيادات شارع 9", type:"poly", specialty:"متعددة التخصصات", area:"المعادي", address:"شارع 9، المعادي", phones:["011 0000 0802"], lat:29.9620, lng:31.2590, social:{facebook:"#", instagram:"", website:"", whatsapp:""}},
+  {name:"مركز المعادي للعظام", type:"spec", specialty:"عظام", area:"المعادي", address:"دجلة، المعادي", phones:["02 0000 0803"], lat:29.9650, lng:31.2700, social:{facebook:"#", instagram:"", website:"#", whatsapp:""}},
+];
+
+/* =========================================================
+   الحالة والمنطق
+   ========================================================= */
+const govOf = Object.fromEntries(AREAS.map(a=>[a.name,a.gov]));
+DATA.forEach(d=>d.gov = govOf[d.area]);
+const state = {q:"", gov:"", area:"", spec:"", types:new Set(), view:"cards"};
+const $ = id => document.getElementById(id);
+
+// قائمة التخصصات
+[...new Set(DATA.map(d=>d.specialty))].sort().forEach(s=>{
+  const o=document.createElement("option"); o.textContent=s; $("spec").appendChild(o);
+});
+// شرائح الأنواع + مفتاح الخريطة
+Object.entries(TYPES).forEach(([k,t])=>{
+  const b=document.createElement("button"); b.className="chip"; b.textContent=t.label;
+  b.onclick=()=>{state.types.has(k)?state.types.delete(k):state.types.add(k); b.classList.toggle("on"); render();};
+  $("types").appendChild(b);
+  $("legend").insertAdjacentHTML("beforeend",`<span><i class="dot" style="background:${t.color}"></i>${t.label}</span>`);
+});
+
+function filtered(ignoreArea=false){
+  const q=state.q.trim();
+  return DATA.filter(d=>
+    (!state.gov || d.gov===state.gov) &&
+    (ignoreArea || !state.area || d.area===state.area) &&
+    (!state.spec || d.specialty===state.spec) &&
+    (!state.types.size || state.types.has(d.type)) &&
+    (!q || [d.name,d.specialty,d.address,d.area].join(" ").includes(q))
+  );
+}
+
+// الخريطة
+const map = L.map("map").setView([30.04,31.20],11);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+const gmaps = d => `https://www.google.com/maps?q=${d.lat},${d.lng}`;
+const tel = p => "tel:"+p.replace(/\s/g,"");
+const wa = p => "https://wa.me/2"+p.replace(/\s/g,"");
+
+function socialBtns(d){
+  const s=d.social||{}, out=[];
+  if(s.facebook)  out.push(`<a class="btn" target="_blank" href="${s.facebook}">فيسبوك</a>`);
+  if(s.instagram) out.push(`<a class="btn" target="_blank" href="${s.instagram}">إنستجرام</a>`);
+  if(s.website)   out.push(`<a class="btn" target="_blank" href="${s.website}">الموقع</a>`);
+  if(s.whatsapp)  out.push(`<a class="btn" target="_blank" href="${wa(s.whatsapp)}">واتساب</a>`);
+  return out.join("");
+}
+
+function render(){
+  const rows = filtered();
+  // المؤشرات
+  $("k-all").textContent=rows.length;
+  ["hosp","poly","spec","solo"].forEach(k=>$("k-"+k).textContent=rows.filter(r=>r.type===k).length);
+
+  // بطاقات المناطق (تتأثر بكل الفلاتر ما عدا المنطقة)
+  const base = filtered(true);
+  $("areas").innerHTML = AREAS.filter(a=>!state.gov||a.gov===state.gov).map(a=>{
+    const items=base.filter(d=>d.area===a.name), n=items.length||1;
+    const bar=Object.entries(TYPES).map(([k,t])=>{
+      const c=items.filter(i=>i.type===k).length; return c?`<i style="width:${c/n*100}%;background:${t.color}"></i>`:"";
+    }).join("");
+    return `<button class="area ${state.area===a.name?"on":""}" data-a="${a.name}">
+      <b>${a.name}</b><small>${a.gov} • ${items.length} منشأة</small><div class="bar">${bar}</div></button>`;
+  }).join("");
+  document.querySelectorAll(".area").forEach(el=>el.onclick=()=>{
+    const a=el.dataset.a; state.area = state.area===a ? "" : a; render();
+    const ar=AREAS.find(x=>x.name===state.area);
+    ar ? map.flyTo([ar.lat,ar.lng],14) : map.flyTo([30.04,31.20],11);
+  });
+
+  $("resTitle").textContent = `النتائج (${rows.length})` + (state.area?` — ${state.area}`:"");
+
+  // القائمة
+  if(!rows.length){ $("list").innerHTML=`<div class="empty">لا توجد نتائج مطابقة</div>`; }
+  else if(state.view==="cards"){
+    $("list").innerHTML=`<div class="cards">`+rows.map((d,i)=>{
+      const t=TYPES[d.type];
+      return `<div class="card" style="border-right-color:${t.color}">
+        <div><span class="badge" style="background:${t.color}">${t.label}</span><span class="tag">${d.specialty}</span></div>
+        <h4>${d.name}</h4>
+        <div class="row"><span>📍</span><span>${d.address} — <b>${d.area}</b>، ${d.gov}</span></div>
+        <div class="row phones"><span>📞</span><span>${d.phones.map(p=>`<a href="${tel(p)}">${p}</a>`).join("")}</span></div>
+        <div class="actions">
+          <a class="btn" target="_blank" href="${gmaps(d)}">🗺️ الموقع</a>
+          <button class="btn" onclick="focusOn(${DATA.indexOf(d)})">عرض على الخريطة</button>
+          ${socialBtns(d)}
+        </div></div>`;
+    }).join("")+`</div>`;
+  } else {
+    $("list").innerHTML=`<table><thead><tr><th>الاسم</th><th>النوع</th><th>التخصص</th><th>المنطقة</th><th>العنوان</th><th>التليفون</th><th>روابط</th></tr></thead><tbody>`+
+      rows.map(d=>`<tr><td><b>${d.name}</b></td><td>${TYPES[d.type].label}</td><td>${d.specialty}</td><td>${d.area}</td><td>${d.address}</td>
+      <td class="phones">${d.phones.map(p=>`<a href="${tel(p)}">${p}</a>`).join("<br>")}</td>
+      <td><a class="btn" target="_blank" href="${gmaps(d)}">الموقع</a></td></tr>`).join("")+`</tbody></table>`;
+  }
+
+  // الماركرز
+  layer.clearLayers();
+  rows.forEach(d=>{
+    const t=TYPES[d.type];
+    d._m = L.circleMarker([d.lat,d.lng],{radius:8,color:"#fff",weight:2,fillColor:t.color,fillOpacity:.95})
+      .bindPopup(`<div style="font-family:Cairo;text-align:right;direction:rtl"><b>${d.name}</b><br>${t.label} • ${d.specialty}<br>${d.address}<br>${d.phones.map(p=>`<a href="${tel(p)}">${p}</a>`).join(" | ")}<br><a target="_blank" href="${gmaps(d)}">فتح في خرائط جوجل</a></div>`)
+      .addTo(layer);
+  });
+}
+window.focusOn = i => { const d=DATA[i]; map.flyTo([d.lat,d.lng],16); setTimeout(()=>d._m&&d._m.openPopup(),600); $("map").scrollIntoView({behavior:"smooth",block:"center"}); };
+
+// الأحداث
+$("q").oninput=e=>{state.q=e.target.value; render();};
+$("gov").onchange=e=>{state.gov=e.target.value; state.area=""; render();};
+$("spec").onchange=e=>{state.spec=e.target.value; render();};
+$("vCards").onclick=()=>{state.view="cards"; $("vCards").classList.add("on"); $("vTable").classList.remove("on"); render();};
+$("vTable").onclick=()=>{state.view="table"; $("vTable").classList.add("on"); $("vCards").classList.remove("on"); render();};
+$("reset").onclick=()=>{
+  Object.assign(state,{q:"",gov:"",area:"",spec:""}); state.types.clear();
+  $("q").value=""; $("gov").value=""; $("spec").value="";
+  document.querySelectorAll("#types .chip").forEach(c=>c.classList.remove("on"));
+  map.flyTo([30.04,31.20],11); render();
+};
+render();
+</script>
+</body>
+</html>
